@@ -1,0 +1,77 @@
+steps:
+  # ── Build Backend ─────────────────────────────────────────────────
+  - name: gcr.io/cloud-builders/docker
+    args:
+      [
+        build,
+        -t,
+        asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/backend:$COMMIT_SHA,
+        -f,
+        Dockerfile.backend,
+        .,
+      ]
+
+  # ── Push Backend ──────────────────────────────────────────────────
+  - name: gcr.io/cloud-builders/docker
+    args:
+      [
+        push,
+        asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/backend:$COMMIT_SHA,
+      ]
+
+  # ── Deploy Backend ────────────────────────────────────────────────
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - schedumingle-backend
+      - --image=asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/backend:$COMMIT_SHA
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --port=8080
+      - --clear-cloudsql-instances
+      - --env-vars-file=env.yaml
+      - --set-secrets=DB_PASSWORD=MYSQL_PASSWORD:latest,SESSION_SECRET=SESSION_SECRET:latest
+
+  # ── Build Frontend ────────────────────────────────────────────────
+  # (comes AFTER backend deploy so nginx.conf has the real backend URL)
+  - name: gcr.io/cloud-builders/docker
+    args:
+      [
+        build,
+        -t,
+        asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/frontend:$COMMIT_SHA,
+        -f,
+        Dockerfile.frontend,
+        .,
+      ]
+
+  # ── Push Frontend ─────────────────────────────────────────────────
+  - name: gcr.io/cloud-builders/docker
+    args:
+      [
+        push,
+        asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/frontend:$COMMIT_SHA,
+      ]
+
+  # ── Deploy Frontend ───────────────────────────────────────────────
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - schedumingle-frontend
+      - --image=asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/frontend:$COMMIT_SHA
+      - --region=asia-south1
+      - --platform=managed
+      - --allow-unauthenticated
+      - --port=8080
+
+images:
+  - asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/backend:$COMMIT_SHA
+  - asia-south1-docker.pkg.dev/schedumingle-496211/schedumingle/frontend:$COMMIT_SHA
+
+options:
+  logging: CLOUD_LOGGING_ONLY

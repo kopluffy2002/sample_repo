@@ -36,6 +36,7 @@ UNLOCK TABLES;
 
 
 DROP TABLE IF EXISTS `group_messages`;
+
 CREATE TABLE `group_messages` (
   `id` int NOT NULL AUTO_INCREMENT,
   `sender` varchar(255) NOT NULL,
@@ -45,7 +46,6 @@ CREATE TABLE `group_messages` (
   `timestamp` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 LOCK TABLES `group_messages` WRITE;
 UNLOCK TABLES;
 
@@ -58,11 +58,16 @@ CREATE TABLE `groups` (
   `participants` varchar(5000) DEFAULT NULL,
   PRIMARY KEY (`sno`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
 LOCK TABLES `groups` WRITE;
+
 UNLOCK TABLES;
 
 
+
 DROP TABLE IF EXISTS `meetings`;
+
 CREATE TABLE `meetings` (
   `sno` int NOT NULL AUTO_INCREMENT,
   `username` varchar(255) DEFAULT NULL,
@@ -78,7 +83,6 @@ CREATE TABLE `meetings` (
 LOCK TABLES `meetings` WRITE;
 UNLOCK TABLES;
 
-
 DROP TABLE IF EXISTS `messages`;
 CREATE TABLE `messages` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -89,7 +93,6 @@ CREATE TABLE `messages` (
   `timestamp` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
 LOCK TABLES `messages` WRITE;
 UNLOCK TABLES;
 
@@ -124,5 +127,7 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 LOCK TABLES `users` WRITE;
+
 INSERT INTO `users` VALUES (1,'Monkey','Luffy','luffy','luffy@uncc.edu','bHVmZnk=','0',NULL,NULL);
+
 UNLOCK TABLES;
